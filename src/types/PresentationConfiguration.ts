@@ -16,6 +16,7 @@ export const SlideType = {
 
 export type SlideType = (typeof SlideType)[keyof typeof SlideType];
 
+// Everything is a slide - either have awards (song, artist, album) or a transition (message)
 export type SlideConfiguration = {
   id: SlideId;
   type: SlideType;
