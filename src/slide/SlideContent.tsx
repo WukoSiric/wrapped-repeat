@@ -19,6 +19,7 @@ export const SlideContent = () => {
     error,
     isExecuting,
     updateCode,
+    updateDescription,
     selectedSlideId,
   } = useSlide();
   const [editorCode, setEditorCode] = useState(code);
@@ -66,7 +67,8 @@ export const SlideContent = () => {
         <Heading variant="XL">Description</Heading>
         <Textarea
           className="outline-tertiary-highlight border-primary-surface-highlight bg-secondary-surface text-primary-text outline-primary-surface-highlight w-full rounded-lg p-2 outline-1"
-          defaultValue={currentSlideConfiguration.description}
+          value={currentSlideConfiguration.description}
+          onChange={(event) => updateDescription(event.target.value)}
         />
       </div>
       <div className="input flex min-h-0 w-full flex-col">

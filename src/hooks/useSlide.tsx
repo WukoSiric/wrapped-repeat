@@ -24,6 +24,7 @@ type SlideContextValue = {
   isExecuting: boolean;
   selectSlide: (slideId: string) => void;
   updateCode: (code: string) => void;
+  updateDescription: (description: string) => void;
 };
 
 const SlideContext = createContext<SlideContextValue | null>(null);
@@ -110,6 +111,22 @@ export const SlideProvider = ({ children }: { children: ReactNode }) => {
     [currentSlideConfiguration, patchConfiguration, slides],
   );
 
+  const updateDescription = useCallback(
+    (description: string) => {
+      if (!currentSlideConfiguration) {
+        return;
+      }
+
+      const slideIndex = slides.findIndex(
+        (slide) => slide.id === currentSlideConfiguration.id,
+      );
+      if (slideIndex >= 0) {
+        patchConfiguration(`slides.${slideIndex}.description`, description);
+      }
+    },
+    [currentSlideConfiguration, patchConfiguration, slides],
+  );
+
   useEffect(() => {
     const requestId = latestRequestIdRef.current + 1;
     latestRequestIdRef.current = requestId;
@@ -168,6 +185,7 @@ export const SlideProvider = ({ children }: { children: ReactNode }) => {
       isExecuting,
       selectSlide,
       updateCode,
+      updateDescription,
     }),
     [
       selectedSlideId,
@@ -179,6 +197,7 @@ export const SlideProvider = ({ children }: { children: ReactNode }) => {
       isExecuting,
       selectSlide,
       updateCode,
+      updateDescription,
     ],
   );
 
