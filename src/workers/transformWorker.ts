@@ -1,18 +1,29 @@
 import type { ResultRequest } from "../types/WorkerMessage";
 
 self.onmessage = (event: MessageEvent<ResultRequest>) => {
-  const { code, globalVariables, streamingHistory } = event.data;
+  const { requestId, code, globalVariables, streamingHistory } = event.data;
+
+  let transform: (global: unknown, streamingHistory: unknown[]) => unknown;
 
   try {
-    const transform = new Function(
+    transform = new Function(
       "global",
       "streamingHistory",
       `
         "use strict";
         ${code}
       `,
-    );
+    ) as typeof transform;
+  } catch (error: unknown) {
+    self.postMessage({
+      requestId,
+      isValid: false,
+      error: error instanceof Error ? error.message : "Code validation failed",
+    });
+    return;
+  }
 
+  try {
     let result = transform(globalVariables, streamingHistory);
 
     if (Array.isArray(result)) {
@@ -20,10 +31,15 @@ self.onmessage = (event: MessageEvent<ResultRequest>) => {
     }
 
     self.postMessage({
+      requestId,
       result,
+      isValid: true,
     });
   } catch (error: unknown) {
-    console.log(error);
-    throw error;
+    self.postMessage({
+      requestId,
+      isValid: true,
+      error: error instanceof Error ? error.message : "Code execution failed",
+    });
   }
 };

@@ -7,8 +7,8 @@ import { ModalPortal, ModalProvider } from "./hooks/useModal";
 import { StreamingHistoryProvider } from "./hooks/useStreamingHistory";
 import { FileProvider } from "./hooks/useFiles";
 import { VariablePanel } from "./components/VariablePanel";
-import { DEFAULT_SLIDE_INPUT } from "./helpers/slideHelper";
 import { PresentationConfigurationProvider } from "./hooks/usePresentationConfiguration";
+import { SlideProvider } from "./hooks/useSlide";
 import type { PresentationConfiguration } from "./types/PresentationConfiguration";
 
 const initialConfiguration: PresentationConfiguration = {
@@ -38,9 +38,11 @@ const App = () => {
           <PresentationConfigurationProvider
             initialConfiguration={initialConfiguration}
           >
-            <AppLayout />
-            <div id="modal-root" />
-            <ModalPortal />
+            <SlideProvider>
+              <AppLayout />
+              <div id="modal-root" />
+              <ModalPortal />
+            </SlideProvider>
           </PresentationConfigurationProvider>
         </StreamingHistoryProvider>
       </FileProvider>
@@ -55,11 +57,7 @@ const AppLayout = () => {
       <Sidebar />
       <div className="pageContent bg-background relative flex-1 overflow-auto p-16">
         <VariablePanel />
-        <SlideContent
-          title="Track of the Year"
-          description="The best track of the year"
-          editorContent={DEFAULT_SLIDE_INPUT}
-        />
+        <SlideContent />
       </div>
     </div>
   );

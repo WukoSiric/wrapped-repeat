@@ -18,6 +18,7 @@ export const Slide = ({
   description,
   slideType,
   active,
+  onClick,
 }: SlideProps) => {
   return (
     <div
@@ -25,8 +26,15 @@ export const Slide = ({
         "bg-primary-surface hover:bg-secondary-surface border-secondary-surface text-primary-text flex w-full cursor-pointer flex-row items-center justify-between rounded-lg border px-4 py-2 select-none",
         active && "bg-secondary-surface border-secondary-accent",
       )}
-      onClick={() => {
-        // TODO: Handle click event
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-pressed={active}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick?.();
+        }
       }}
     >
       <div className="flex flex-col gap-1">

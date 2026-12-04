@@ -11,10 +11,12 @@ import { ImportData } from "../modals/ImportData";
 import { GlobalVariables } from "../modals/GlobalVariables";
 import { DynamicSpacer } from "./DynamicSpacer";
 import { usePresentationConfiguration } from "../hooks/usePresentationConfiguration";
+import { useSlide } from "../hooks/useSlide";
 
 const Slides = () => {
   const { presentationConfiguration, patchConfiguration } =
     usePresentationConfiguration();
+  const { selectedSlideId, selectSlide } = useSlide();
 
   const addSlideAfter = useCallback(
     (slideIndex: number) => {
@@ -40,6 +42,8 @@ const Slides = () => {
             title={slide.title}
             description={slide.description}
             slideType={slide.type === "transition" ? "transition" : "award"}
+            active={slide.id === selectedSlideId}
+            onClick={() => selectSlide(slide.id)}
             key={slide.id}
           />
           <DynamicSpacer key={`${slide.id}-spacer`}>

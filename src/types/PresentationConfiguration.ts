@@ -23,6 +23,7 @@ export type SlideConfiguration = {
   title: string;
   description: string;
   image?: string;
+  code?: string;
 };
 
 export type AwardSlideConfiguration = SlideConfiguration & {

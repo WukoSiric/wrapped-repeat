@@ -3,80 +3,35 @@ import Heading from "../components/Heading";
 import { Editor } from "@monaco-editor/react";
 import { Card } from "../components/Card";
 import { useEffect, useMemo, useState } from "react";
-import { useStreamingHistory } from "../hooks/useStreamingHistory";
 import { debounce } from "lodash";
 import { registerMonacoTransformTypes } from "../helpers/monacoTransformTypes";
 import { Pill } from "../components/Pill";
 import "../assets/css/SlideContent.css";
 import ReactJson from "@microlink/react-json-view";
-import type { ResultRequest, ResultResponse } from "../types/WorkerMessage";
+import { useSlide } from "../hooks/useSlide";
 
-interface SlideContentProps {
-  title: string;
-  description: string;
-  editorContent: string;
-}
-
-export const SlideContent = ({
-  title,
-  description,
-  editorContent,
-}: SlideContentProps) => {
-  const [slideConfiguration, setSlideConfiguration] = useState(editorContent);
-
-  const { globalVariables, streamingHistory } = useStreamingHistory();
-  const [result, setResult] = useState({});
-
-  const debouncedSetSlideConfiguration = useMemo(
-    () =>
-      debounce((value: string) => {
-        setSlideConfiguration(value);
-      }, 1000),
-    [],
+export const SlideContent = () => {
+  const {
+    currentSlideConfiguration,
+    code,
+    result,
+    isValid,
+    error,
+    isExecuting,
+    updateCode,
+    selectedSlideId,
+  } = useSlide();
+  const [editorCode, setEditorCode] = useState(code);
+  const debouncedUpdateCode = useMemo(
+    () => debounce(updateCode, 500),
+    [updateCode],
   );
 
   useEffect(() => {
-    return () => {
-      debouncedSetSlideConfiguration.cancel();
-    };
-  }, [debouncedSetSlideConfiguration]);
+    setEditorCode(code);
+  }, [selectedSlideId, code]);
 
-  useEffect(() => {
-    if (!slideConfiguration) {
-      setResult("");
-      return;
-    }
-
-    const worker = new Worker(
-      new URL("../workers/transformWorker.ts", import.meta.url),
-      {
-        type: "module",
-      },
-    );
-
-    worker.onmessage = (event: ResultResponse) => {
-      setResult(event.data.result ?? "");
-      worker.terminate();
-    };
-
-    worker.onerror = (event: ErrorEvent) => {
-      event.stopPropagation();
-      setResult({ error: event.message });
-      worker.terminate();
-    };
-
-    const resultRequest: ResultRequest = {
-      code: slideConfiguration,
-      globalVariables,
-      streamingHistory,
-    };
-
-    worker.postMessage(resultRequest);
-
-    return () => {
-      worker.terminate();
-    };
-  }, [slideConfiguration, globalVariables, streamingHistory]);
+  useEffect(() => () => debouncedUpdateCode.cancel(), [debouncedUpdateCode]);
 
   const columnsToShowcase = useMemo(() => {
     if (!Array.isArray(result)) {
@@ -98,16 +53,20 @@ export const SlideContent = ({
     });
   }, [result]);
 
+  if (!currentSlideConfiguration) {
+    return null;
+  }
+
   return (
     <Card className="slideContent flex h-full flex-col">
       <Heading className="header" variant="4XL">
-        {title}
+        {currentSlideConfiguration.title}
       </Heading>
       <div className="description flex flex-col gap-1">
         <Heading variant="XL">Description</Heading>
         <Textarea
           className="outline-tertiary-highlight border-primary-surface-highlight bg-secondary-surface text-primary-text outline-primary-surface-highlight w-full rounded-lg p-2 outline-1"
-          defaultValue={description}
+          defaultValue={currentSlideConfiguration.description}
         />
       </div>
       <div className="input flex min-h-0 w-full flex-col">
@@ -120,27 +79,29 @@ export const SlideContent = ({
             automaticLayout: true,
             fontSize: 13,
           }}
-          defaultValue={editorContent}
+          value={editorCode}
           defaultLanguage="javascript"
           beforeMount={(monaco) => {
             registerMonacoTransformTypes(monaco);
           }}
           onChange={(value) => {
-            if (!value) {
-              return;
-            }
-
-            debouncedSetSlideConfiguration(value);
+            const nextCode = value ?? "";
+            setEditorCode(nextCode);
+            debouncedUpdateCode(nextCode);
           }}
         />
       </div>
       <div className="result flex w-full flex-col overflow-auto">
-        <Heading variant="L">Result</Heading>
+        <Heading variant="L">
+          Result{isExecuting ? " (running...)" : ""}
+          {isValid === false ? " (invalid code)" : ""}
+        </Heading>
+        {error && <p role="alert">{error}</p>}
         <div className="max-h-full overflow-y-scroll rounded-lg">
           <ReactJson
             quotesOnKeys={false}
             indentWidth={2}
-            src={result}
+            src={(result ?? {}) as object}
             theme={"eighties"}
             name={false}
             collapsed={2}
