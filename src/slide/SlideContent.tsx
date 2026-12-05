@@ -20,19 +20,12 @@ export const SlideContent = () => {
     isExecuting,
     updateCode,
     updateDescription,
-    selectedSlideId,
   } = useSlide();
   const [editorCode, setEditorCode] = useState(code);
   const debouncedUpdateCode = useMemo(
     () => debounce(updateCode, 500),
     [updateCode],
   );
-
-  useEffect(() => {
-    setEditorCode(code);
-  }, [selectedSlideId, code]);
-
-  useEffect(() => () => debouncedUpdateCode.cancel(), [debouncedUpdateCode]);
 
   const columnsToShowcase = useMemo(() => {
     if (!Array.isArray(result)) {
@@ -81,14 +74,13 @@ export const SlideContent = () => {
             automaticLayout: true,
             fontSize: 13,
           }}
-          value={editorCode}
+          value={code}
           defaultLanguage="javascript"
           beforeMount={(monaco) => {
             registerMonacoTransformTypes(monaco);
           }}
           onChange={(value) => {
             const nextCode = value ?? "";
-            setEditorCode(nextCode);
             debouncedUpdateCode(nextCode);
           }}
         />

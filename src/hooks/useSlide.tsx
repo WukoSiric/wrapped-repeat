@@ -131,17 +131,6 @@ export const SlideProvider = ({ children }: { children: ReactNode }) => {
     const requestId = latestRequestIdRef.current + 1;
     latestRequestIdRef.current = requestId;
 
-    if (
-      !currentSlideConfiguration ||
-      currentSlideConfiguration.type === "transition"
-    ) {
-      setResult({});
-      setIsValid(null);
-      setError(null);
-      setIsExecuting(false);
-      return;
-    }
-
     if (!code.trim()) {
       setResult({});
       setIsValid(null);
@@ -172,7 +161,7 @@ export const SlideProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [code, currentSlideConfiguration, globalVariables, streamingHistory]);
+  }, [code, globalVariables, streamingHistory]);
 
   const value = useMemo(
     () => ({
