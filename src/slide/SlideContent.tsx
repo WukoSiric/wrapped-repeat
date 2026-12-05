@@ -2,7 +2,7 @@ import { Textarea } from "@headlessui/react";
 import Heading from "../components/Heading";
 import { Editor } from "@monaco-editor/react";
 import { Card } from "../components/Card";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { debounce } from "lodash";
 import { registerMonacoTransformTypes } from "../helpers/monacoTransformTypes";
 import { Pill } from "../components/Pill";
@@ -21,7 +21,6 @@ export const SlideContent = () => {
     updateCode,
     updateDescription,
   } = useSlide();
-  const [editorCode, setEditorCode] = useState(code);
   const debouncedUpdateCode = useMemo(
     () => debounce(updateCode, 500),
     [updateCode],
