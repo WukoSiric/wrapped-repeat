@@ -37,7 +37,7 @@ export const Slide = ({
         }
       }}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-1">
         <Heading className="flex-1">{title}</Heading>
         <div className="flex flex-row items-center gap-1">
           {slideType === "award" ? (
@@ -46,17 +46,19 @@ export const Slide = ({
             </Pill>
           ) : (
             <Pill
-              className="bg-primary-surface py-0"
+              className="bg-primary-surface shrink-0 py-0"
               enabled={true}
               allowToggle={false}
             >
               Transition
             </Pill>
           )}
-          <p className="min-w-0 flex-1 truncate">{description}</p>
+          <p className="min-w-0 flex-1 truncate overflow-hidden">
+            {description}
+          </p>
         </div>
       </div>
-      <Icon name="reorder_horizontal" className="h-6 w-6 p-1" />
+      <Icon name="reorder_horizontal" className="h-6 w-6 shrink-0 p-1" />
     </div>
   );
 };

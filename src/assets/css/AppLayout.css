@@ -3,7 +3,7 @@
   grid-template-areas: 
   "navbar navbar"
   "sidebar pageContent";
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(24rem, 20%) minmax(0, 1fr);
   grid-template-rows: min-content 1fr;
 }
 
