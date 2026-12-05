@@ -54,16 +54,12 @@ const SimpleNavbar = () => {
             className="bg-gray-500 hover:bg-gray-600"
             leftIcon="upload"
             onClick={() => fileInputRef.current?.click()}
-          >
-            Import
-          </Button>
+          />
           <Button
             className="bg-gray-500 hover:bg-gray-600"
             leftIcon="save"
             onClick={exportPresentation}
-          >
-            Export
-          </Button>
+          />
           <Button leftIcon="co_present">Present</Button>
         </div>
       </div>
