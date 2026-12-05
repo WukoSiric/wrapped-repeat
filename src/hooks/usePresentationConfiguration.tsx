@@ -13,6 +13,8 @@ import type { PresentationConfiguration } from "../types/PresentationConfigurati
 type PresentationConfigurationContextValue = {
   presentationConfiguration: PresentationConfiguration;
   patchConfiguration: (path: string, value: unknown) => void;
+  exportPresentation: () => void;
+  importPresentation: (file: File) => Promise<void>;
 };
 
 const PresentationConfigurationContext = createContext<
@@ -36,9 +38,32 @@ export const PresentationConfigurationProvider = ({
     });
   }, []);
 
+  const exportPresentation = useCallback(() => {
+    const json = JSON.stringify(presentationConfiguration, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "presentation.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [presentationConfiguration]);
+
+  const importPresentation = useCallback(async (file: File) => {
+    const importedConfiguration = JSON.parse(
+      await file.text(),
+    ) as PresentationConfiguration;
+    setPresentationConfiguration(importedConfiguration);
+  }, []);
+
   return (
     <PresentationConfigurationContext.Provider
-      value={{ presentationConfiguration, patchConfiguration }}
+      value={{
+        presentationConfiguration,
+        patchConfiguration,
+        exportPresentation,
+        importPresentation,
+      }}
     >
       {children}
     </PresentationConfigurationContext.Provider>
